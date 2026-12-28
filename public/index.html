@@ -108,7 +108,82 @@ table.pol td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top
  <nav class="seg" aria-label="Post Office pages"><a href="https://email.bucklerfamily.estate/">Archive</a><a href="./" aria-current="page">Calendar</a></nav>
  <span class="scen">Worst-case schedule</span>
 </div>
-<p class="intro" id="intro">Every open request, the date each reply falls due, and our follow-ups on fixed dates, assuming the longest extension and a refusal at every step.</p>
+<section id="dash" aria-label="Post Office dashboard">
+<style>
+#dash{margin:6px 0 18px}.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.gauge{padding:16px;border:1px solid #52646a;border-radius:14px;background:rgba(27,39,46,.92);color:inherit;text-align:left;cursor:pointer;font:inherit}
+.gauge:hover,.gauge:focus-visible{outline:2px solid #d8eeb0;outline-offset:2px}
+.gauge b{display:block;font-size:2rem;line-height:1}.gauge span{color:#c5d1d6;font-size:.9rem}
+.gbar{height:8px;background:#2c3a42;border-radius:99px;margin-top:10px;overflow:hidden}.gbar i{display:block;height:100%;background:#d8eeb0}.gbar.warn i{background:#e8b04b}
+.chart{margin-top:12px;padding:16px;border:1px solid #52646a;border-radius:14px;background:rgba(27,39,46,.92)}
+.chart h2{font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px;color:#a9d5ce}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px}.bars button{flex:1;border:0;background:#7fd4c1;border-radius:6px 6px 0 0;cursor:pointer;min-height:4px;padding:0}
+.bars button:hover,.bars button:focus-visible{outline:2px solid #d8eeb0}
+.blab{display:flex;gap:6px}.blab span{flex:1;text-align:center;font-size:.7rem;color:#aebcc3}
+.hbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr 3em;gap:10px;align-items:center;margin:7px 0;width:100%;background:none;border:0;color:inherit;cursor:pointer;font:inherit;text-align:left}
+.hbar i{display:block;height:14px;background:#7fd4c1;border-radius:99px}.hbar:hover,.hbar:focus-visible{outline:2px solid #d8eeb0}
+#dash-modal{max-width:min(440px,92vw);border-radius:14px;padding:22px}#dash-modal p{margin:8px 0}
+</style>
+<div class="dgrid" id="d-gauges"></div>
+<div class="chart"><h2>Emails by month · 2026</h2><div class="bars" id="d-months"></div><div class="blab" id="d-mlab"></div></div>
+<div class="chart"><h2>Most correspondence</h2><div id="d-inst"></div></div>
+<dialog id="dash-modal"><h3 id="dm-t"></h3><p id="dm-b"></p><button id="dm-c">Close</button></dialog>
+</section>
+<script>
+(function(){
+ var G=[
+  ["1,805","case emails · 966 threads",100,"","1,805 case emails. 966 threads.","991 sent. 814 received. 26 Jul 2025–25 Dec 2026."],
+  ["2,164","indexed entries",100,"","2,164 indexed.","Every entry classified. Each links to its catalogue record."],
+  ["1,069","public-safe",49,"","1,069 public-safe.","Redacted transcript in catalogue."],
+  ["1,095","metadata-only",51,"warn","1,095 metadata-only.","Date, direction, institution only. Text withheld."],
+  ["568","newly added · text withheld",31,"warn","568 added 25 Dec.","EV-2518–EV-3085. Bodies withheld for redaction review."],
+  ["0 full","preservation holds · 2 partial",4,"warn","0 full holds.","2 partial. Asked ≠ agreed."],
+  ["29 Dec","next deadline",60,"","29 Dec 2026.","Museum information complaint due."],
+  ["EV-1816","1877 library email",100,"","1877 email.","Cardiff Council, 23 Oct 2026. X.6(12) held. No property information found."]
+ ];
+ var modal=document.getElementById('dash-modal');
+ function open(t,b){document.getElementById('dm-t').textContent=t;document.getElementById('dm-b').textContent=b;if(modal.showModal)modal.showModal();}
+ document.getElementById('dm-c').onclick=function(){modal.close();};
+ document.getElementById('d-gauges').innerHTML=G.map(function(g,i){
+  return '<button class="gauge" data-g="'+i+'"><b>'+g[0]+'</b><span>'+g[1]+'</span><span class="gbar '+g[3]+'"><i style="width:'+g[2]+'%"></i></span></button>';}).join('');
+ document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){var g=G[+b.dataset.g];open(g[4],g[5]);};});
+ function charts(d){
+  var max=Math.max.apply(null,d.months.map(function(m){return m[1];}));
+  document.getElementById('d-months').innerHTML=d.months.map(function(m){
+   return '<button data-m="'+m[0]+'|'+m[1]+'" style="height:'+Math.max(3,Math.round(100*m[1]/max))+'%" aria-label="'+m[0]+': '+m[1]+' emails"></button>';}).join('');
+  document.getElementById('d-mlab').innerHTML=d.months.map(function(m){return '<span>'+m[0].slice(5)+'</span>';}).join('');
+  var imax=d.inst[0][1];
+  document.getElementById('d-inst').innerHTML=d.inst.map(function(x){
+   return '<button class="hbar" data-i="'+x[0].replace(/"/g,'')+'|'+x[1]+'"><span>'+x[0]+'</span><i style="width:'+Math.round(100*x[1]/imax)+'%"></i><b>'+x[1]+'</b></button>';}).join('');
+  document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var p=b.dataset.m.split('|');open(p[0],p[1]+' indexed emails.');};});
+  document.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){var p=b.dataset.i.split('|');open(p[0],p[1]+' indexed emails.');};});
+ }
+ fetch('data/dashboard.json').then(function(r){return r.json();}).then(function(d){
+  try{localStorage.setItem('emails-dashboard',JSON.stringify(d));}catch(e){} charts(d);
+ }).catch(function(){try{charts(JSON.parse(localStorage.getItem('emails-dashboard')));}catch(e){}});
+})();
+</script>
+<style id="dashboard-lock">
+/* LOCKED 28 Dec 2026: landing = gauges + bars only. Text only in modal.
+   Change requires owner prompt/confirmation. See .well-known/mcp.json */
+body:not(.show-all) .tabs,body:not(.show-all) .legend,body:not(.show-all) #fbox,
+body:not(.show-all) .view,body:not(.show-all) details.box,body:not(.show-all) .foot,
+body:not(.show-all) #freshness,body:not(.show-all) section[aria-label="Classified case-email index"]{display:none!important}
+.dnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dnav button{padding:16px;border:1px solid #52646a;border-radius:14px;background:rgba(27,39,46,.92);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.dnav button:hover,.dnav button:focus-visible{outline:2px solid #d8eeb0}
+</style>
+<div class="dnav"><button id="d-cal">Calendar</button><button id="d-idx">Index</button></div>
+<script>
+document.getElementById('d-cal').onclick=function(){document.body.classList.add('show-all');document.getElementById('v-next').scrollIntoView();};
+document.getElementById('d-idx').onclick=function(){document.body.classList.add('show-all');document.querySelector('section[aria-label="Classified case-email index"]').scrollIntoView();};
+</script>
+<details class="box" style="margin-top:14px"><summary>Change log</summary><div class="inner">
+<p class="sub">v0.4.0 · 28 Dec 2026 — dashboard-only landing locked: gauges/bars, modal text only, calendar/index one tap away.</p>
+<p class="sub">v0.3.0 · 28 Dec 2026 — gauges, monthly bars, institution bars.</p>
+<p class="sub">v0.2.0 · 28 Dec 2026 — classified case-email index, EV-1816 first.</p>
+</div></details>
+<p class="intro" id="intro" hidden>Every open request, the date each reply falls due, and our follow-ups on fixed dates, assuming the longest extension and a refusal at every step.</p>
 <p class="stale" id="freshness" role="status" aria-live="polite" hidden></p>
 <div class="tabs" role="group" aria-label="View">
  <button data-v="next" aria-pressed="true">Next 14 days</button>
@@ -136,7 +211,7 @@ table.pol td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top
 
 <section aria-label="Classified case-email index" style="margin-top:22px">
 <h2 style="margin:0 0 6px">Case-email index · classified</h2>
-<p class="sub">Every indexed case email, classified <strong>public-safe</strong> (redacted transcript already in the catalogue) or <strong>metadata-only</strong> (date, direction and institution only — message text withheld pending redaction review). Private text, personal data and CRM identifiers are never published here. Version 0.2.0 · as at 28 December 2026.</p>
+<p class="sub">Every indexed case email, classified <strong>public-safe</strong> (redacted transcript already in the catalogue) or <strong>metadata-only</strong> (date, direction and institution only — message text withheld pending redaction review). Private text, personal data and CRM identifiers are never published here. Version 0.4.0 · as at 28 December 2026.</p>
 <div class="chips" id="idx-gauges" style="margin:10px 0"></div>
 <p><a href="/catalogue/?id=EV-1816"><strong>Start here — the 1877 library email (EV-1816)</strong></a>: Cardiff Council, 23 October 2026, about the 1877 Bute trustee accounts X.6(12), still held, no property information found. Public-safe.</p>
 <div class="chips" role="group" aria-label="Filter by classification">
