@@ -159,6 +159,18 @@ table.pol td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top
 <linearGradient id="ggrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#d8eeb0"/></linearGradient>
 <linearGradient id="wgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#fb7185"/></linearGradient>
 </defs></svg>
+<style id="dash-fix">
+#dash{overflow:hidden;max-width:100%}
+#dash::before{inset:0 0 auto}
+#dash *{box-sizing:border-box;min-width:0}
+.dgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.chart{overflow:hidden}
+.bars{height:132px;padding-top:24px;overflow:hidden}
+.bars button{max-height:calc(100% - 24px)}
+.hbar{grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 2.6em}
+.hbar>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.dgrid{grid-template-columns:1fr 1fr}.ring{width:84px;height:84px}.gnum{font-size:1.35rem}.chart{padding:14px}}
+</style>
 <div class="dgrid" id="d-gauges"></div>
 <div class="chart"><h2>Emails by month · 2026</h2><div class="bars" id="d-months"></div><div class="blab" id="d-mlab"></div></div>
 <div class="chart"><h2>Most correspondence</h2><div id="d-inst"></div></div>
@@ -251,7 +263,7 @@ document.getElementById('d-idx').onclick=function(){document.body.classList.add(
 
 <section aria-label="Classified case-email index" style="margin-top:22px">
 <h2 style="margin:0 0 6px">Case-email index · classified</h2>
-<p class="sub">Every indexed case email, classified <strong>public-safe</strong> (redacted transcript already in the catalogue) or <strong>metadata-only</strong> (date, direction and institution only — message text withheld pending redaction review). Private text, personal data and CRM identifiers are never published here. Version 0.5.0 · as at 28 December 2026.</p>
+<p class="sub">Every indexed case email, classified <strong>public-safe</strong> (redacted transcript already in the catalogue) or <strong>metadata-only</strong> (date, direction and institution only — message text withheld pending redaction review). Private text, personal data and CRM identifiers are never published here. Version 0.5.1 · as at 28 December 2026.</p>
 <div class="chips" id="idx-gauges" style="margin:10px 0"></div>
 <p><a href="/catalogue/?id=EV-1816"><strong>Start here — the 1877 library email (EV-1816)</strong></a>: Cardiff Council, 23 October 2026, about the 1877 Bute trustee accounts X.6(12), still held, no property information found. Public-safe.</p>
 <div class="chips" role="group" aria-label="Filter by classification">
