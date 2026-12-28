@@ -110,20 +110,55 @@ table.pol td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top
 </div>
 <section id="dash" aria-label="Post Office dashboard">
 <style>
-#dash{margin:6px 0 18px}.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
-.gauge{padding:16px;border:1px solid #52646a;border-radius:14px;background:rgba(27,39,46,.92);color:inherit;text-align:left;cursor:pointer;font:inherit}
-.gauge:hover,.gauge:focus-visible{outline:2px solid #d8eeb0;outline-offset:2px}
-.gauge b{display:block;font-size:2rem;line-height:1}.gauge span{color:#c5d1d6;font-size:.9rem}
-.gbar{height:8px;background:#2c3a42;border-radius:99px;margin-top:10px;overflow:hidden}.gbar i{display:block;height:100%;background:#d8eeb0}.gbar.warn i{background:#e8b04b}
-.chart{margin-top:12px;padding:16px;border:1px solid #52646a;border-radius:14px;background:rgba(27,39,46,.92)}
-.chart h2{font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px;color:#a9d5ce}
-.bars{display:flex;align-items:flex-end;gap:6px;height:120px}.bars button{flex:1;border:0;background:#7fd4c1;border-radius:6px 6px 0 0;cursor:pointer;min-height:4px;padding:0}
-.bars button:hover,.bars button:focus-visible{outline:2px solid #d8eeb0}
-.blab{display:flex;gap:6px}.blab span{flex:1;text-align:center;font-size:.7rem;color:#aebcc3}
-.hbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr 3em;gap:10px;align-items:center;margin:7px 0;width:100%;background:none;border:0;color:inherit;cursor:pointer;font:inherit;text-align:left}
-.hbar i{display:block;height:14px;background:#7fd4c1;border-radius:99px}.hbar:hover,.hbar:focus-visible{outline:2px solid #d8eeb0}
-#dash-modal{max-width:min(440px,92vw);border-radius:14px;padding:22px}#dash-modal p{margin:8px 0}
+#dash{--ink:#eef6f4;--mut:#9fb8b2;--acc:#5eead4;--acc2:#d8eeb0;--warn:#fbbf24;--bad:#fb7185;margin:6px 0 18px;position:relative}
+#dash::before{content:"";position:absolute;inset:-40px -20px auto;height:340px;background:radial-gradient(420px 200px at 15% 0,rgba(94,234,212,.20),transparent 65%),radial-gradient(420px 220px at 85% 0,rgba(216,238,176,.14),transparent 65%);pointer-events:none;filter:blur(6px)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:14px;position:relative}
+.gauge{position:relative;overflow:hidden;padding:18px 16px 16px;border-radius:20px;color:var(--ink);text-align:center;cursor:pointer;font:inherit;
+ background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 45%,rgba(10,20,24,.55));
+ border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+ box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16);
+ transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s,border-color .35s;animation:rise .6s both}
+.gauge:nth-child(2){animation-delay:.05s}.gauge:nth-child(3){animation-delay:.1s}.gauge:nth-child(4){animation-delay:.15s}
+.gauge:nth-child(5){animation-delay:.2s}.gauge:nth-child(6){animation-delay:.25s}.gauge:nth-child(7){animation-delay:.3s}.gauge:nth-child(8){animation-delay:.35s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gauge::after{content:"";position:absolute;inset:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,0%),rgba(94,234,212,.16),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+.gauge:hover,.gauge:focus-visible{transform:translateY(-4px);border-color:rgba(94,234,212,.55);box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 0 1px rgba(94,234,212,.25),0 8px 30px rgba(94,234,212,.18);outline:none}
+.gauge:hover::after{opacity:1}
+.ring{width:104px;height:104px;margin:0 auto 8px;display:block;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:rgba(255,255,255,.09);stroke-width:9}
+.ring .arc{fill:none;stroke:url(#ggrad);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(94,234,212,.65));transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)}
+.gauge.warn .ring .arc{stroke:url(#wgrad);filter:drop-shadow(0 0 6px rgba(251,191,36,.6))}
+.gnum{font-size:1.65rem;font-weight:850;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.glab{display:block;color:var(--mut);font-size:.82rem;margin-top:5px;line-height:1.35}
+.chart{position:relative;margin-top:14px;padding:18px;border-radius:20px;color:var(--ink);
+ background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(10,20,24,.62));border:1px solid rgba(255,255,255,.13);
+ backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+ box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);animation:rise .6s .2s both}
+.chart h2{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 14px;color:var(--acc)}
+.bars{display:flex;align-items:flex-end;gap:7px;height:150px;padding-top:18px;background:repeating-linear-gradient(to top,rgba(255,255,255,.055) 0 1px,transparent 1px 37px)}
+.bars button{flex:1;border:0;border-radius:8px 8px 3px 3px;cursor:pointer;min-height:5px;padding:0;position:relative;
+ background:linear-gradient(to top,#0f766e,#2dd4bf 55%,#d8eeb0);box-shadow:0 0 14px rgba(45,212,191,.35),inset 0 1px 0 rgba(255,255,255,.5);
+ transition:transform .25s cubic-bezier(.34,1.56,.64,1),filter .25s;animation:grow .8s both;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.bars button:hover,.bars button:focus-visible{transform:scaleY(1.04);filter:brightness(1.25);outline:none}
+.bars button::after{content:attr(data-v);position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:.68rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.blab{display:flex;gap:7px;margin-top:7px}.blab span{flex:1;text-align:center;font-size:.7rem;color:var(--mut)}
+.hbar{display:grid;grid-template-columns:minmax(118px,220px) 1fr 3em;gap:12px;align-items:center;margin:9px 0;width:100%;background:none;border:0;color:inherit;cursor:pointer;font:inherit;text-align:left;padding:3px 4px;border-radius:10px}
+.hbar .track2{display:block;height:16px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2dd4bf 55%,#d8eeb0);box-shadow:0 0 12px rgba(45,212,191,.45);animation:slide .9s both;transform-origin:left}
+@keyframes slide{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hbar:hover,.hbar:focus-visible{background:rgba(94,234,212,.08);outline:none}
+.hbar b{font-variant-numeric:tabular-nums;text-align:right}
+#dash-modal{max-width:min(440px,92vw);border-radius:20px;padding:24px;border:1px solid rgba(255,255,255,.16);
+ background:linear-gradient(165deg,#1c2b31,#101b20);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#dash-modal::backdrop{background:rgba(4,10,12,.72);backdrop-filter:blur(6px)}
+#dash-modal p{margin:8px 0;color:#cfe0da}
+@media(prefers-reduced-motion:reduce){#dash *{animation:none!important;transition:none!important}}
 </style>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<linearGradient id="ggrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#d8eeb0"/></linearGradient>
+<linearGradient id="wgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#fb7185"/></linearGradient>
+</defs></svg>
 <div class="dgrid" id="d-gauges"></div>
 <div class="chart"><h2>Emails by month · 2026</h2><div class="bars" id="d-months"></div><div class="blab" id="d-mlab"></div></div>
 <div class="chart"><h2>Most correspondence</h2><div id="d-inst"></div></div>
@@ -144,13 +179,17 @@ table.pol td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top
  var modal=document.getElementById('dash-modal');
  function open(t,b){document.getElementById('dm-t').textContent=t;document.getElementById('dm-b').textContent=b;if(modal.showModal)modal.showModal();}
  document.getElementById('dm-c').onclick=function(){modal.close();};
+ var C=2*Math.PI*44;
  document.getElementById('d-gauges').innerHTML=G.map(function(g,i){
-  return '<button class="gauge" data-g="'+i+'"><b>'+g[0]+'</b><span>'+g[1]+'</span><span class="gbar '+g[3]+'"><i style="width:'+g[2]+'%"></i></span></button>';}).join('');
+  var off=C*(1-Math.max(0,Math.min(100,g[2]))/100);
+  return '<button class="gauge '+g[3]+'" data-g="'+i+'"><svg class="ring" viewBox="0 0 104 104"><circle class="track" cx="52" cy="52" r="44"/><circle class="arc" cx="52" cy="52" r="44" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'" data-off="'+off+'"/></svg><span class="gnum">'+g[0]+'</span><span class="glab">'+g[1]+'</span></button>';}).join('');
+ requestAnimationFrame(function(){document.querySelectorAll('.ring .arc').forEach(function(a){a.style.strokeDashoffset=a.dataset.off;});});
+ document.querySelectorAll('.gauge').forEach(function(el){el.addEventListener('pointermove',function(ev){var r=el.getBoundingClientRect();el.style.setProperty('--mx',((ev.clientX-r.left)/r.width*100)+'%');el.style.setProperty('--my',((ev.clientY-r.top)/r.height*100)+'%');});});
  document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){var g=G[+b.dataset.g];open(g[4],g[5]);};});
  function charts(d){
   var max=Math.max.apply(null,d.months.map(function(m){return m[1];}));
   document.getElementById('d-months').innerHTML=d.months.map(function(m){
-   return '<button data-m="'+m[0]+'|'+m[1]+'" style="height:'+Math.max(3,Math.round(100*m[1]/max))+'%" aria-label="'+m[0]+': '+m[1]+' emails"></button>';}).join('');
+   return '<button data-v="'+m[1]+'" data-m="'+m[0]+'|'+m[1]+'" style="height:'+Math.max(3,Math.round(100*m[1]/max))+'%" aria-label="'+m[0]+': '+m[1]+' emails"></button>';}).join('');
   document.getElementById('d-mlab').innerHTML=d.months.map(function(m){return '<span>'+m[0].slice(5)+'</span>';}).join('');
   var imax=d.inst[0][1];
   document.getElementById('d-inst').innerHTML=d.inst.map(function(x){
@@ -179,6 +218,7 @@ document.getElementById('d-cal').onclick=function(){document.body.classList.add(
 document.getElementById('d-idx').onclick=function(){document.body.classList.add('show-all');document.querySelector('section[aria-label="Classified case-email index"]').scrollIntoView();};
 </script>
 <details class="box" style="margin-top:14px"><summary>Change log</summary><div class="inner">
+<p class="sub">v0.5.0 · 28 Dec 2026 — glass gauges, radial rings, gradient bars.</p>
 <p class="sub">v0.4.0 · 28 Dec 2026 — dashboard-only landing locked: gauges/bars, modal text only, calendar/index one tap away.</p>
 <p class="sub">v0.3.0 · 28 Dec 2026 — gauges, monthly bars, institution bars.</p>
 <p class="sub">v0.2.0 · 28 Dec 2026 — classified case-email index, EV-1816 first.</p>
@@ -211,7 +251,7 @@ document.getElementById('d-idx').onclick=function(){document.body.classList.add(
 
 <section aria-label="Classified case-email index" style="margin-top:22px">
 <h2 style="margin:0 0 6px">Case-email index · classified</h2>
-<p class="sub">Every indexed case email, classified <strong>public-safe</strong> (redacted transcript already in the catalogue) or <strong>metadata-only</strong> (date, direction and institution only — message text withheld pending redaction review). Private text, personal data and CRM identifiers are never published here. Version 0.4.0 · as at 28 December 2026.</p>
+<p class="sub">Every indexed case email, classified <strong>public-safe</strong> (redacted transcript already in the catalogue) or <strong>metadata-only</strong> (date, direction and institution only — message text withheld pending redaction review). Private text, personal data and CRM identifiers are never published here. Version 0.5.0 · as at 28 December 2026.</p>
 <div class="chips" id="idx-gauges" style="margin:10px 0"></div>
 <p><a href="/catalogue/?id=EV-1816"><strong>Start here — the 1877 library email (EV-1816)</strong></a>: Cardiff Council, 23 October 2026, about the 1877 Bute trustee accounts X.6(12), still held, no property information found. Public-safe.</p>
 <div class="chips" role="group" aria-label="Filter by classification">
